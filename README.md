@@ -209,14 +209,13 @@ into `objects_bonus/` with `-D BONUS_MODE=1`, and links ft_ssl_md5's bonus objec
 ## Resources
 
 **The subject's topics**
-* FIPS 46-3, *Data Encryption Standard*: the algorithm and its tables.
-* NIST SP 800-38A: the ECB, CBC and OFB modes.
-* RFC 4648: base64.
-* RFC 2898 and RFC 8018 (PKCS #5); `man enc` and OpenSSL's `EVP_BytesToKey(3)`: the key
-  derivation `openssl enc` uses without `-pbkdf2`, and the `Salted__` format.
-* `man 4 random`, `man 3 getpass`.
+* [FIPS 46-3](https://csrc.nist.gov/pubs/fips/46-3/final), *Data Encryption Standard*: the algorithm and its tables.
+* [NIST SP 800-38A](https://csrc.nist.gov/pubs/sp/800/38/a/final): the ECB, CBC and OFB modes.
+* [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648): base64.
+* [RFC 2898](https://www.rfc-editor.org/rfc/rfc2898) and [RFC 8018](https://www.rfc-editor.org/rfc/rfc8018) (PKCS #5); [`man enc`](https://docs.openssl.org/3.0/man1/openssl-enc/) and OpenSSL's [`EVP_BytesToKey(3)`](https://docs.openssl.org/3.0/man3/EVP_BytesToKey/): the key derivation `openssl enc` uses without `-pbkdf2`, and the `Salted__` format.
+* [`man 4 random`](https://man7.org/linux/man-pages/man4/random.4.html), [`man 3 getpass`](https://man7.org/linux/man-pages/man3/getpass.3.html).
 
 **Tools**
-* `openssl` 3 with its legacy provider, as the reference; `valgrind`; `norminette`.
+* [`openssl` 3](https://docs.openssl.org/3.0/) with its legacy provider, as the reference; [`valgrind`](https://valgrind.org/docs/manual/manual.html); [`norminette`](https://github.com/42School/norminette).
 
 **Use of AI.** An AI assistant (Claude) reviewed the finished project against the subject, pointed out failures and explained why they did not match the subject, and proposed fixes.
