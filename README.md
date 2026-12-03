@@ -150,7 +150,7 @@ update --init --remote --recursive`) and built by their own Makefiles:
 * **libs/libft**: the string, memory and output helpers (`libft.a`).
 * **libs/ft_ssl_md5**: the previous project. Its Makefile compiles it (`make`, or `make
   bonus` for its bonus objects), and its objects go in an archive,
-  `objects/libft_ssl_md5.a`, without its `main.o` and its `dispatch.o`: this project has
+  `build/mandatory/libft_ssl_md5.a`, without its `main.o` and its `dispatch.o`: this project has
   its own `main()` and its own command table, with the cipher commands. From it come
   `md5` and `sha256`, the buffers (`buffer_append`, `read_file`...), the output
   (`write_all`, `print_system_error`), the SHA-256 block function that the password's key
@@ -204,7 +204,7 @@ checked, and every failure says why: `ft_ssl: des-cbc: file: No such file or dir
 wiped before being freed.
 
 **The bonus never touches the mandatory build.** `make bonus` compiles every file again
-into `objects_bonus/` with `-D BONUS_MODE=1`, and links ft_ssl_md5's bonus objects.
+into `build/bonus/` with `-D BONUS_MODE=1`, and links ft_ssl_md5's bonus objects.
 
 ## Resources
 

@@ -69,8 +69,7 @@ $(MD5_BONUS_LIB): $(MD5_FILES) | submodules
 	@$(call run,$(AR) $@ $$(find $(MD5)build/bonus -name \*.o ! \( $(MD5_OWN) \)))
 
 clean:
-	@$(call remove,$(OBJ_DIR),Removing the objects of the mandatory build)
-	@$(call remove,$(OBJ_BONUS_DIR),Removing the objects of the bonus build)
+	@$(call remove,$(BUILD_DIR),Removing the objects of both builds)
 	@if $(call exists,$(LIBFT)build $(LIBFT)objects); then \
 		$(call explain,Entering $(LIBFT): removing its objects with its own Makefile); \
 		$(call run,$(MAKE) --no-print-directory -sC $(LIBFT) clean); \

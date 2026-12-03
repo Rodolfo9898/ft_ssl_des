@@ -108,9 +108,10 @@ same "FF1 is FF10000000000000" "$(echo x | $SSL des-ecb -k FF10000000000000 | od
 
 ui_section "CBC: the IV changes after each block (p.12)"
 printf 'AAAAAAAAAAAAAAAA' >two_blocks
-$SSL des-ecb -k $K -i two_blocks | head -c 16 | od -An -tx1 >ecb.hex
-$SSL des-cbc -k $K -v $IV -i two_blocks | head -c 16 | od -An -tx1 >cbc.hex
-[ "$(cut -c1-24 ecb.hex)" == "$(cut -c25-48 ecb.hex)" ] && [ "$(cut -c1-24 cbc.hex)" != "$(cut -c25-48 cbc.hex)" ]
+# od pads its columns differently on macOS and on Linux: keep only the hex digits
+$SSL des-ecb -k $K -i two_blocks | head -c 16 | od -An -tx1 | tr -d ' \n' >ecb.hex
+$SSL des-cbc -k $K -v $IV -i two_blocks | head -c 16 | od -An -tx1 | tr -d ' \n' >cbc.hex
+[ "$(cut -c1-16 ecb.hex)" == "$(cut -c17-32 ecb.hex)" ] && [ "$(cut -c1-16 cbc.hex)" != "$(cut -c17-32 cbc.hex)" ]
 check $? "two equal blocks: the same in ECB, different in CBC"
 
 ui_section "passwords (p.11): openssl's PBKDF, a random salt, the Salted__ header"

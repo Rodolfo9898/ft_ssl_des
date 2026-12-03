@@ -5,6 +5,7 @@ ft_ssl
 ft_ssl_bonus
 libs/ft_ssl_md5/ft_ssl
 libs/ft_ssl_md5/ft_ssl_bonus
+**/build/
 **/objects/
 **/objects_bonus/
 **/*.o
