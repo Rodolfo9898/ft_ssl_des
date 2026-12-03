@@ -6,11 +6,11 @@
 source "$(dirname "$0")/setup.sh"
 SSL=$ROOT/ft_ssl_bonus
 
-echo "### make bonus"
+ui_section "make bonus"
 build bonus
 cd "$OUT" || exit 1
 
-echo "### the commands of the bonus (ft_ssl_des.pdf p.13)"
+ui_section "the commands of the bonus (ft_ssl_des.pdf p.13)"
 INVALID="ft_ssl: Error: 'foobar' is an invalid command.
 Standard commands:
 Message Digest commands:
@@ -29,7 +29,7 @@ des3-cbc
 des3-ofb"
 same "foobar: the commands, with the bonus ones" "$INVALID" "$($SSL foobar 2>&1 </dev/null)"
 
-echo "### des-ofb and Triple DES against openssl: the same bytes, both ways"
+ui_section "des-ofb and Triple DES against openssl: the same bytes, both ways"
 K=C0FFEE69DEADBEEF
 K3=0123456789abcdeffedcba98765432100011223344556677
 IV=0001020304050607
@@ -54,19 +54,19 @@ openssl des-ede3-cbc "${LEGACY[@]}" -pass pass:pass123 -in original 2>/dev/null 
 check $? "des3 -d -p of openssl des-ede3-cbc -pass output"
 fails_with "des3-ofb -k without -v" "iv undefined" original $SSL des3-ofb -k $K3
 
-echo "### ft_ssl_md5's bonus: commands from stdin, whirlpool"
+ui_section "ft_ssl_md5's bonus: commands from stdin, whirlpool"
 same "commands read from stdin, ciphers included" 'MD5 ("42 is nice") = 0029a98ee90fdb85d70924d44d3c9e75
 dG90bwo=' "$(printf 'md5 -s "42 is nice"\nbase64 -i toto_file\nexit\n' | (echo toto >toto_file; timeout 5 $SSL 2>&1))"
 same 'whirlpool -q -s "abc" (ISO test vector)' \
 	'4e2448a4c6f486bb16b6562c73b4020bf3043e3a731bce721ae1b303d97e6d4c7181eebdb6c57e277d0e34957114cbd6c797fc9d95d8b582d225292076d4eef5' \
 	"$($SSL whirlpool -q -s abc 2>&1)"
 
-echo "### the mandatory part still works with make bonus"
+ui_section "the mandatory part still works with make bonus"
 same "the CBC example of the subject" "zqYWONX68rWNxl7msIdGC67Uh2HfVEBo" \
 	"$(echo "one deep secret" | $SSL des-cbc -a -k 6162636461626364 -v 0011223344556677)"
 same "echo toto | base64" "dG90bwo=" "$(echo toto | $SSL base64)"
 
-echo "### leaks (valgrind)"
+ui_section "leaks (valgrind)"
 head -c 100 /dev/urandom >random.bin
 leak_check "des3-cbc -p" random.bin $SSL des3-cbc -p pw
 leak_check "des-ofb -k -v" random.bin $SSL des-ofb -k $K -v $IV
@@ -74,5 +74,5 @@ leak_check "des3-ofb -d -a of invalid base64" random.bin $SSL des3-ofb -d -a -k 
 printf 'des-ecb -k 00 -i original\nfoobar\nexit\n' >session.txt
 leak_check "a session of commands from stdin" session.txt $SSL
 
-echo "### bonus: $FAILS failed check(s)"
+ui_summary bonus "$FAILS"
 exit "$FAILS"

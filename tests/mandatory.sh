@@ -4,12 +4,13 @@
 
 source "$(dirname "$0")/setup.sh"
 
-echo "### make"
+makefile_checks
+ui_section "make"
 build all
 cd "$OUT" || exit 1
 echo "this file is in the way" >empty_dir_marker
 
-echo "### usage and invalid commands (ft_ssl_des.pdf p.7)"
+ui_section "usage and invalid commands (ft_ssl_des.pdf p.7)"
 INVALID="ft_ssl: Error: 'foobar' is an invalid command.
 Standard commands:
 Message Digest commands:
@@ -27,13 +28,13 @@ $SSL des-ofb -k 00 -v 00 </dev/null 2>&1 | grep -q "'des-ofb' is an invalid comm
 check $? "des-ofb is a bonus command: make does not have it"
 same "no command: the usage" "usage: ft_ssl command [flags] [file/string]" "$($SSL 2>&1 </dev/null)"
 
-echo "### ft_ssl_md5 still works (p.7: build upon it)"
+ui_section "ft_ssl_md5 still works (p.7: build upon it)"
 same 'echo "42 is nice" | md5' "(stdin)= 35f1d6de0302e2086a4e472266efb3a9" "$(echo "42 is nice" | $SSL md5)"
 same 'sha256 -s "42 is nice"' \
 	'SHA256 ("42 is nice") = b7e44c7a40c5f80139f0a50f3650fb2bd8d00b0d24667c4c2ca32c88e13b758f' \
 	"$($SSL sha256 -s "42 is nice")"
 
-echo "### base64: the examples of the subject (p.9)"
+ui_section "base64: the examples of the subject (p.9)"
 same "echo toto | base64 -e" "dG90bwo=" "$(echo toto | $SSL base64 -e)"
 same "echo dG90bwo= | base64 -d" "toto" "$(echo dG90bwo= | $SSL base64 -d)"
 same 'echo "d G9 0bwo\n=" | base64 -d (whitespace)' "toto" "$(printf 'd G9 0bwo\n=\n' | $SSL base64 -d)"
@@ -43,7 +44,7 @@ same "ft_ssl's output read by the system's base64 -d" "foobar" "$(echo foobar | 
 echo "best game in the franchise" | $SSL base64 -e -o halo1
 same "-o, then -i" "best game in the franchise" "$($SSL base64 -d -i halo1)"
 
-echo "### base64 against openssl base64, both ways"
+ui_section "base64 against openssl base64, both ways"
 bad_enc=0
 bad_dec=0
 for n in $SIZES 1048576; do
@@ -57,7 +58,7 @@ done
 check $bad_enc "the same output as openssl base64 (lines of 64), 0 bytes to 1 MB"
 check $bad_dec "openssl decodes ft_ssl's, ft_ssl decodes openssl's"
 
-echo "### base64 errors"
+ui_section "base64 errors"
 echo "bad!" >bad.b64
 fails_with "base64 -d of invalid input" "invalid base64 input" bad.b64 $SSL base64 -d
 printf 'Zm9vY' >cut.b64
@@ -69,14 +70,14 @@ fails_with "base64 -i without its file" "option requires an argument '-i'" /dev/
 fails_with "base64 -i no_such_file" "ft_ssl: base64: no_such_file: No such file or directory" /dev/null $SSL base64 -i no_such_file
 fails_with "base64 -o into a missing folder" "ft_ssl: base64: no_dir/out:" /dev/null $SSL base64 -o no_dir/out
 
-echo "### des-cbc: the example of the subject (p.12)"
+ui_section "des-cbc: the example of the subject (p.12)"
 same 'echo "one deep secret" | des-cbc -a -k 6162636461626364 -v 0011223344556677' \
 	"zqYWONX68rWNxl7msIdGC67Uh2HfVEBo" \
 	"$(echo "one deep secret" | $SSL des-cbc -a -k 6162636461626364 -v 0011223344556677)"
 same "openssl decrypts it" "one deep secret" \
 	"$(echo zqYWONX68rWNxl7msIdGC67Uh2HfVEBo | openssl des-cbc "${LEGACY[@]}" -d -a -K 6162636461626364 -iv 0011223344556677)"
 
-echo "### des, des-ecb, des-cbc against openssl -K -iv: the same bytes, both ways"
+ui_section "des, des-ecb, des-cbc against openssl -K -iv: the same bytes, both ways"
 K=C0FFEE69DEADBEEF
 IV=0102030405060708
 for cmd in des-ecb des-cbc des; do
@@ -98,21 +99,21 @@ check $? "-a output of 5000 bytes, in lines of 64: openssl -a reads it without -
 openssl des-cbc "${LEGACY[@]}" -a -K $K -iv $IV -in random.bin | $SSL des-cbc -d -a -k $K -v $IV | cmp -s - random.bin
 check $? "ft_ssl -d -a reads openssl's -a output (lines of 64)"
 
-echo "### keys like openssl -K (p.11): short ones padded with zeros, long ones cut"
+ui_section "keys like openssl -K (p.11): short ones padded with zeros, long ones cut"
 for k in ABCD FF1 FF12CD 00000000 FFFFFFFFFFFFFFFF 0123456789ABCDEF0011 abcdef; do
 	same "des-ecb -k $k" "key test" "$(echo "key test" | openssl des-ecb "${LEGACY[@]}" -K $k 2>/dev/null | $SSL des-ecb -d -k $k)"
 done
 same "FF1 is FF10000000000000" "$(echo x | $SSL des-ecb -k FF10000000000000 | od -An -tx1)" \
 	"$(echo x | $SSL des-ecb -k FF1 | od -An -tx1)"
 
-echo "### CBC: the IV changes after each block (p.12)"
+ui_section "CBC: the IV changes after each block (p.12)"
 printf 'AAAAAAAAAAAAAAAA' >two_blocks
 $SSL des-ecb -k $K -i two_blocks | head -c 16 | od -An -tx1 >ecb.hex
 $SSL des-cbc -k $K -v $IV -i two_blocks | head -c 16 | od -An -tx1 >cbc.hex
 [ "$(cut -c1-24 ecb.hex)" == "$(cut -c25-48 ecb.hex)" ] && [ "$(cut -c1-24 cbc.hex)" != "$(cut -c25-48 cbc.hex)" ]
 check $? "two equal blocks: the same in ECB, different in CBC"
 
-echo "### passwords (p.11): openssl's PBKDF, a random salt, the Salted__ header"
+ui_section "passwords (p.11): openssl's PBKDF, a random salt, the Salted__ header"
 echo "sample password content" >original
 openssl des-ecb "${LEGACY[@]}" -in original -out from_openssl -pass pass:password 2>/dev/null
 same "des-ecb -d -p of openssl -pass output" "sample password content" "$($SSL des-ecb -d -i from_openssl -p password)"
@@ -136,7 +137,7 @@ openssl des-cbc "${LEGACY[@]}" -iv $IV -pass pass:password -in original -out exp
 same "des-cbc -p -v: the IV of -v, the key of the password" "sample password content" \
 	"$($SSL des-cbc -d -p password -v $IV -i expected.bin)"
 
-echo "### errors: a reason on stderr, status not 0"
+ui_section "errors: a reason on stderr, status not 0"
 $SSL des-cbc -k $K -v $IV -i original -o right.bin
 fails_with "a wrong key" "bad decrypt" right.bin $SSL des-cbc -d -k 1111111111111111 -v $IV
 fails_with "a wrong password" "bad decrypt" from_openssl $SSL des-ecb -d -p wrong
@@ -171,7 +172,7 @@ else
 fi
 chmod 600 unreadable
 
-echo "### leaks (valgrind)"
+ui_section "leaks (valgrind)"
 $SSL des-cbc -p pw -i original -o salted.bin
 leak_check "des-cbc -a -k -v" original $SSL des-cbc -a -k $K -v $IV
 leak_check "des-cbc -d -p of Salted__ data" salted.bin $SSL des-cbc -d -p pw
@@ -186,5 +187,5 @@ leak_check "base64 -d of invalid input" bad.b64 $SSL base64 -d
 leak_check "foobar" original $SSL foobar
 leak_check "no command" original $SSL
 
-echo "### mandatory: $FAILS failed check(s)"
+ui_summary mandatory "$FAILS"
 exit "$FAILS"

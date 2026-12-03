@@ -5,6 +5,9 @@
 # for ./ft_ssl_bonus, which bonus.sh sets in SSL).
 
 # Bytes, not characters.
+. "$(dirname "${BASH_SOURCE[0]}")/ui.sh"
+
+. "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"
 export LC_ALL=C
 
 ROOT=$(pwd)
@@ -19,9 +22,9 @@ LEGACY=(-provider legacy -provider default)
 
 check() { # $1 = condition result (0 = ok), $2 = description
 	if [ "$1" -eq 0 ]; then
-		echo "  PASS  $2"
+		ui_pass "$2"
 	else
-		echo "  FAIL  $2"
+		ui_fail "$2"
 		FAILS=$((FAILS + 1))
 	fi
 }
@@ -78,7 +81,7 @@ fails_with() { # $1 = description, $2 = expected text in stderr, $3 = file for s
 leak_check() { # $1 = description, $2 = file for stdin, the rest = the command
 	local desc=$1 input=$2
 	shift 2
-	if ! command -v valgrind >/dev/null; then
+	if ! { command -v valgrind >/dev/null 2>&1 && valgrind -q /bin/true >/dev/null 2>&1; }; then
 		note "valgrind is missing: $desc skipped"
 		return
 	fi
@@ -93,6 +96,6 @@ leak_check() { # $1 = description, $2 = file for stdin, the rest = the command
 SIZES="$(seq 0 33) 63 64 65 1000 4096 65537"
 
 if ! openssl des-ecb "${LEGACY[@]}" -K 00 -in /dev/null >/dev/null 2>&1; then
-	echo "### openssl cannot run DES here (its legacy provider is missing): use the Docker image"
+	ui_skip "openssl cannot run DES here (its legacy provider is missing): use the Docker image"
 	exit 1
 fi

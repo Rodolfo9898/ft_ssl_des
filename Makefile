@@ -43,7 +43,7 @@ $(OBJ_BONUS_DIR)/%.o: $(SRC_DIR)/%.c | submodules
 # ft_ssl_md5 has libft as a submodule of its own: --recursive fetches it too.
 submodules:
 	@if [ ! -f $(LIBFT)Makefile ] || [ ! -f $(MD5)Makefile ] \
-		|| [ ! -f $(MD5)libs/libft/Makefile ]; then \
+		|| [ ! -f $(MD5)libft/Makefile ]; then \
 		$(call explain,Initializing the submodules in $(LIBS_DIR)); \
 		$(call run,git submodule update --init --remote --recursive); \
 	fi
@@ -60,24 +60,24 @@ $(MD5_LIB): $(MD5_FILES) | submodules
 	@$(call explain,Entering $(MD5): building its objects with its own Makefile)
 	@$(call run,$(MAKE) --no-print-directory -C $(MD5) all)
 	@mkdir -p $(@D) && rm -f $@
-	@$(call run,$(AR) $@ $$(find $(MD5)objects -name \*.o ! \( $(MD5_OWN) \)))
+	@$(call run,$(AR) $@ $$(find $(MD5)build/mandatory -name \*.o ! \( $(MD5_OWN) \)))
 
 $(MD5_BONUS_LIB): $(MD5_FILES) | submodules
 	@$(call explain,Entering $(MD5): building its bonus objects with its own Makefile)
 	@$(call run,$(MAKE) --no-print-directory -C $(MD5) bonus)
 	@mkdir -p $(@D) && rm -f $@
-	@$(call run,$(AR) $@ $$(find $(MD5)objects_bonus -name \*.o ! \( $(MD5_OWN) \)))
+	@$(call run,$(AR) $@ $$(find $(MD5)build/bonus -name \*.o ! \( $(MD5_OWN) \)))
 
 clean:
 	@$(call remove,$(OBJ_DIR),Removing the objects of the mandatory build)
 	@$(call remove,$(OBJ_BONUS_DIR),Removing the objects of the bonus build)
-	@if $(call exists,$(LIBFT)objects); then \
+	@if $(call exists,$(LIBFT)build $(LIBFT)objects); then \
 		$(call explain,Entering $(LIBFT): removing its objects with its own Makefile); \
 		$(call run,$(MAKE) --no-print-directory -sC $(LIBFT) clean); \
 	else \
 		$(call warn,nothing to clean in $(LIBFT): it has no object files); \
 	fi
-	@if $(call exists,$(MD5)objects $(MD5)objects_bonus); then \
+	@if $(call exists,$(MD5)build $(MD5)objects $(MD5)objects_bonus); then \
 		$(call explain,Entering $(MD5): removing its objects with its own Makefile); \
 		$(call run,$(MAKE) --no-print-directory -sC $(MD5) clean); \
 	else \
@@ -93,7 +93,7 @@ fclean: clean
 	else \
 		$(call warn,nothing to remove: $(LIBFT_LIB) does not exist); \
 	fi
-	@if $(call exists,$(MD5)ft_ssl $(MD5)ft_ssl_bonus $(MD5)libs/libft/libft.a); then \
+	@if $(call exists,$(MD5)ft_ssl $(MD5)ft_ssl_bonus $(MD5)libft/libft.a); then \
 		$(call explain,Entering $(MD5): removing its programs with its own Makefile); \
 		$(call run,$(MAKE) --no-print-directory -sC $(MD5) fclean); \
 	else \
@@ -114,10 +114,10 @@ docker-shell: docker-build
 	@docker run --rm -it $(DOCKER_IMAGE) bash || [ $$? -ne 125 ]
 
 docker-mandatory: docker-build
-	docker run --rm $(DOCKER_IMAGE) bash tests/mandatory.sh
+	docker run --rm -e FORCE_COLOR $(DOCKER_IMAGE) bash tests/mandatory.sh
 
 docker-bonus: docker-build
-	docker run --rm $(DOCKER_IMAGE) bash tests/bonus.sh
+	docker run --rm -e FORCE_COLOR $(DOCKER_IMAGE) bash tests/bonus.sh
 
 # Removes the test image once you are done with it.
 docker-clean:
