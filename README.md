@@ -6,9 +6,9 @@
 
 Symmetric encoding and encryption from scratch. `ft_ssl` recodes part of OpenSSL: the
 **base64** encoding and the **DES** cipher in ECB and CBC mode, with keys given in
-hexadecimal or derived from a password the way `openssl enc` does. It is the second ft_ssl
-project and builds upon the first one, [ft_ssl_md5](https://github.com/Rodolfo9898/ft_ssl_md5):
-`md5` and `sha256` are still there, and come from it (see *How the libraries are handled*).
+hexadecimal or derived from a password the way `openssl enc` does. `md5` and `sha256` are
+still there, and come from `libs/ft_ssl_md5`, a git submodule (see *How the libraries are
+handled*).
 
 Everything it writes can be read by OpenSSL, and everything OpenSSL writes can be read by
 it: the tests compare their output byte for byte.
@@ -16,7 +16,7 @@ it: the tests compare their output byte for byte.
 | Part | Program | What it does |
 |---|---|---|
 | Mandatory | `ft_ssl` | `md5`, `sha256`, `base64`, `des` (= `des-cbc`), `des-ecb`, `des-cbc` |
-| Bonus | `ft_ssl_bonus` | The same, plus `des-ofb`, Triple DES (`des3` = `des3-cbc`, `des3-ecb`, `des3-cbc`, `des3-ofb`), and ft_ssl_md5's bonus: `whirlpool` and commands read from the standard input |
+| Bonus | `ft_ssl_bonus` | The same, plus `des-ofb`, Triple DES (`des3` = `des3-cbc`, `des3-ecb`, `des3-cbc`, `des3-ofb`), and the bonus of `libs/ft_ssl_md5`: `whirlpool` and commands read from the standard input |
 
 ### base64
 
@@ -58,7 +58,7 @@ with a status of 1.
 ### Requirements
 
 A Linux machine with `cc`, `make` and `git`. The first `make` fetches libft and
-ft_ssl_md5 (see *How the libraries are handled*), which needs network access, but no GitHub
+`libs/ft_ssl_md5` (see *How the libraries are handled*), which needs network access, but no GitHub
 account or ssh key. The tests also use `valgrind` and `openssl` with its legacy provider
 (OpenSSL 3 only has DES there); the Docker image has them all.
 
@@ -74,8 +74,8 @@ make bonus  # ft_ssl_bonus
 | `all`, `ft_ssl` | Build `ft_ssl`, relinking only what changed |
 | `bonus` | Build `ft_ssl_bonus`: the same files, with `-D BONUS_MODE=1` |
 | `debug` | The mandatory build with `-g -fsanitize=address` (run `make fclean` first) |
-| `clean` | Remove the objects, including those of libft and ft_ssl_md5 |
-| `fclean` | `clean`, and remove the programs, `libft.a` and what ft_ssl_md5 built |
+| `clean` | Remove the objects, including those of libft and `libs/ft_ssl_md5` |
+| `fclean` | `clean`, and remove the programs, `libft.a` and what `libs/ft_ssl_md5` built |
 | `re` | `fclean`, then `all` |
 | `docker-mandatory` | Run the mandatory checks in Docker |
 | `docker-bonus` | Run the bonus checks in Docker |
@@ -148,7 +148,7 @@ Both libraries are git submodules in `libs/`, fetched by the first `make` (`git 
 update --init --remote --recursive`) and built by their own Makefiles:
 
 * **libs/libft**: the string, memory and output helpers (`libft.a`).
-* **libs/ft_ssl_md5**: the previous project. Its Makefile compiles it (`make`, or `make
+* **libs/ft_ssl_md5**: the digest commands. Its Makefile compiles it (`make`, or `make
   bonus` for its bonus objects), and its objects go in an archive,
   `build/mandatory/libft_ssl_md5.a`, without its `main.o` and its `dispatch.o`: this project has
   its own `main()` and its own command table, with the cipher commands. From it come
@@ -204,7 +204,7 @@ checked, and every failure says why: `ft_ssl: des-cbc: file: No such file or dir
 wiped before being freed.
 
 **The bonus never touches the mandatory build.** `make bonus` compiles every file again
-into `build/bonus/` with `-D BONUS_MODE=1`, and links ft_ssl_md5's bonus objects.
+into `build/bonus/` with `-D BONUS_MODE=1`, and links the bonus objects of `libs/ft_ssl_md5`.
 
 ## Resources
 
