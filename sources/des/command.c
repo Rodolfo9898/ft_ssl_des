@@ -12,7 +12,7 @@
 
 #include "../../include/ft_ssl_des.h"
 
-/* des is an alias for des-cbc, as in OpenSSL (ft_ssl_des.pdf p.7) */
+/* des is an alias for des-cbc, as in OpenSSL */
 int	run_des(int argc, char **argv)
 {
 	static const t_cipher	cipher = {DES_NAME, DES_MODE_CBC, DES_KEY_SIZE,
@@ -21,7 +21,7 @@ int	run_des(int argc, char **argv)
 	return (run_cipher(&cipher, argc, argv));
 }
 
-/* Each block on its own (p.11) */
+/* Each block on its own */
 int	run_des_ecb(int argc, char **argv)
 {
 	static const t_cipher	cipher = {DES_ECB_NAME, DES_MODE_ECB,
@@ -30,7 +30,7 @@ int	run_des_ecb(int argc, char **argv)
 	return (run_cipher(&cipher, argc, argv));
 }
 
-/* Each block chained to the one before it (p.12) */
+/* Each block chained to the one before it */
 int	run_des_cbc(int argc, char **argv)
 {
 	static const t_cipher	cipher = {DES_CBC_NAME, DES_MODE_CBC,

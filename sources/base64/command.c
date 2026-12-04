@@ -22,7 +22,7 @@ static void	take_path(t_base64_options *opts, const char *flag, char *path)
 }
 
 /*
-** -d, -e (the default), -i file and -o file (ft_ssl_des.pdf p.9), in any
+** -d, -e (the default), -i file and -o file, in any
 ** order, the last one winning. Anything else is an error, with the usage.
 */
 static int	parse_base64_options(t_base64_options *opts, int argc,

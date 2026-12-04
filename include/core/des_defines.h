@@ -25,14 +25,14 @@
 # define DES_ECB_NAME "des-ecb"
 # define DES_CBC_NAME "des-cbc"
 
-/* The list of commands after an invalid one (ft_ssl_des.pdf p.7) */
+/* The list of commands after an invalid one */
 # define MSG_INVALID_START "ft_ssl: Error: '"
 # define MSG_INVALID_END "' is an invalid command."
 # define MSG_STANDARD "Standard commands:"
 # define MSG_DIGEST "Message Digest commands:"
 # define MSG_CIPHER "Cipher commands:"
 
-/* The flags of base64 (p.9) and of des (p.10) */
+/* The flags of base64 and of des */
 # define FLAG_DECODE "-d"
 # define FLAG_ENCODE "-e"
 # define FLAG_BASE64 "-a"

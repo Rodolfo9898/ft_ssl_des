@@ -21,7 +21,7 @@ static int	takes_value(const char *flag)
 }
 
 /*
-** -k, -s and -v: hexadecimal, like openssl -K, -S and -iv (p.10). The key
+** -k, -s and -v: hexadecimal, like openssl -K, -S and -iv. The key
 ** has the size of the cipher's (8 bytes, 24 for Triple DES), the salt and
 ** the IV 8 bytes.
 */

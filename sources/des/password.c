@@ -41,8 +41,9 @@ static int	terminal_available(char *command)
 }
 
 /*
-** A password typed without being shown (getpass, allowed by p.6), copied:
-** getpass() keeps it in a buffer of its own, which the next call reuses.
+** A password typed without being shown (getpass, which the subject allows),
+** copied: getpass() keeps it in a buffer of its own, which the next call
+** reuses.
 */
 static char	*read_password(char *prompt, char *command)
 {
@@ -65,7 +66,7 @@ static char	*read_password(char *prompt, char *command)
 }
 
 /*
-** The password of -p, or one asked on the terminal (p.11). To encrypt it is
+** The password of -p, or one asked on the terminal. To encrypt it is
 ** asked twice, like OpenSSL, and both must be the same.
 */
 int	des_get_password(t_des_options *opts)

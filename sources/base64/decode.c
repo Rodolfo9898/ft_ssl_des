@@ -99,7 +99,7 @@ static int	feed_char(unsigned char *quad, size_t *filled, unsigned char c,
 }
 
 /*
-** base64 back into bytes, skipping the whitespace ("d G9 0bwo\n=", p.9).
+** base64 back into bytes, skipping the whitespace ("d G9 0bwo\n=").
 ** Nothing but whitespace may follow the group with '='. 0 with errno at
 ** EINVAL when it is not base64 (a character out of the set, a group cut
 ** short, something after the '='), at ENOMEM when malloc failed.

@@ -13,7 +13,7 @@
 #include "../../include/ft_ssl_des.h"
 
 /*
-** A new salt, 8 random bytes (p.11: it changes every time, man 4 random).
+** A new salt, 8 random bytes (it changes every time, man 4 random).
 ** The ciphertext then starts with "Salted__" and the salt, as OpenSSL's does,
 ** so that decrypting finds it again.
 */

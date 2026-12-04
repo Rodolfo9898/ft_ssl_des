@@ -23,7 +23,7 @@
 # include "../../libs/ft_ssl_md5/include/ft_ssl_md5.h"
 
 /*
-** getpass() reads the password without showing it (ft_ssl_des.pdf p.6). It is
+** getpass() reads the password without showing it. It is
 ** in <unistd.h>, which hides it under -std=c99: this is its prototype.
 */
 char	*getpass(const char *prompt);

@@ -16,7 +16,7 @@
 #if BONUS_MODE
 
 /*
-** Triple DES with three keys, E-D-E (p.13): encrypt with the first, decrypt
+** Triple DES with three keys, E-D-E: encrypt with the first, decrypt
 ** with the second, encrypt with the third. Decrypting undoes it backwards.
 */
 uint64_t	des3_crypt_block(uint64_t block, const t_des_key *key,
@@ -39,7 +39,7 @@ uint64_t	des3_crypt_block(uint64_t block, const t_des_key *key,
 			DIRECTION_ENCRYPT));
 }
 
-/* des3 is des3-cbc, as OpenSSL uses CBC for Triple DES by default (p.13) */
+/* des3 is des3-cbc, as OpenSSL uses CBC for Triple DES by default */
 int	run_des3(int argc, char **argv)
 {
 	static const t_cipher	cipher = {DES3_NAME, DES_MODE_CBC, DES3_KEY_SIZE,

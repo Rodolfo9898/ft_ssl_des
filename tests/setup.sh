@@ -17,7 +17,7 @@ FAILS=0
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
-# OpenSSL 3 only has DES in its legacy provider (ft_ssl_des.pdf p.7).
+# OpenSSL 3 only has DES in its legacy provider.
 LEGACY=(-provider legacy -provider default)
 
 check() { # $1 = condition result (0 = ok), $2 = description

@@ -10,7 +10,7 @@ build all
 cd "$OUT" || exit 1
 echo "this file is in the way" >empty_dir_marker
 
-ui_section "usage and invalid commands (ft_ssl_des.pdf p.7)"
+ui_section "usage and invalid commands"
 INVALID="ft_ssl: Error: 'foobar' is an invalid command.
 Standard commands:
 Message Digest commands:
@@ -28,13 +28,13 @@ $SSL des-ofb -k 00 -v 00 </dev/null 2>&1 | grep -q "'des-ofb' is an invalid comm
 check $? "des-ofb is a bonus command: make does not have it"
 same "no command: the usage" "usage: ft_ssl command [flags] [file/string]" "$($SSL 2>&1 </dev/null)"
 
-ui_section "ft_ssl_md5 still works (p.7: build upon it)"
+ui_section "ft_ssl_md5 still works (build upon it)"
 same 'echo "42 is nice" | md5' "(stdin)= 35f1d6de0302e2086a4e472266efb3a9" "$(echo "42 is nice" | $SSL md5)"
 same 'sha256 -s "42 is nice"' \
 	'SHA256 ("42 is nice") = b7e44c7a40c5f80139f0a50f3650fb2bd8d00b0d24667c4c2ca32c88e13b758f' \
 	"$($SSL sha256 -s "42 is nice")"
 
-ui_section "base64: the examples of the subject (p.9)"
+ui_section "base64: the examples of the subject"
 same "echo toto | base64 -e" "dG90bwo=" "$(echo toto | $SSL base64 -e)"
 same "echo dG90bwo= | base64 -d" "toto" "$(echo dG90bwo= | $SSL base64 -d)"
 same 'echo "d G9 0bwo\n=" | base64 -d (whitespace)' "toto" "$(printf 'd G9 0bwo\n=\n' | $SSL base64 -d)"
@@ -70,7 +70,7 @@ fails_with "base64 -i without its file" "option requires an argument '-i'" /dev/
 fails_with "base64 -i no_such_file" "ft_ssl: base64: no_such_file: No such file or directory" /dev/null $SSL base64 -i no_such_file
 fails_with "base64 -o into a missing folder" "ft_ssl: base64: no_dir/out:" /dev/null $SSL base64 -o no_dir/out
 
-ui_section "des-cbc: the example of the subject (p.12)"
+ui_section "des-cbc: the example of the subject"
 same 'echo "one deep secret" | des-cbc -a -k 6162636461626364 -v 0011223344556677' \
 	"zqYWONX68rWNxl7msIdGC67Uh2HfVEBo" \
 	"$(echo "one deep secret" | $SSL des-cbc -a -k 6162636461626364 -v 0011223344556677)"
@@ -99,14 +99,14 @@ check $? "-a output of 5000 bytes, in lines of 64: openssl -a reads it without -
 openssl des-cbc "${LEGACY[@]}" -a -K $K -iv $IV -in random.bin | $SSL des-cbc -d -a -k $K -v $IV | cmp -s - random.bin
 check $? "ft_ssl -d -a reads openssl's -a output (lines of 64)"
 
-ui_section "keys like openssl -K (p.11): short ones padded with zeros, long ones cut"
+ui_section "keys like openssl -K: short ones padded with zeros, long ones cut"
 for k in ABCD FF1 FF12CD 00000000 FFFFFFFFFFFFFFFF 0123456789ABCDEF0011 abcdef; do
 	same "des-ecb -k $k" "key test" "$(echo "key test" | openssl des-ecb "${LEGACY[@]}" -K $k 2>/dev/null | $SSL des-ecb -d -k $k)"
 done
 same "FF1 is FF10000000000000" "$(echo x | $SSL des-ecb -k FF10000000000000 | od -An -tx1)" \
 	"$(echo x | $SSL des-ecb -k FF1 | od -An -tx1)"
 
-ui_section "CBC: the IV changes after each block (p.12)"
+ui_section "CBC: the IV changes after each block"
 printf 'AAAAAAAAAAAAAAAA' >two_blocks
 # od pads its columns differently on macOS and on Linux: keep only the hex digits
 $SSL des-ecb -k $K -i two_blocks | head -c 16 | od -An -tx1 | tr -d ' \n' >ecb.hex
@@ -114,7 +114,7 @@ $SSL des-cbc -k $K -v $IV -i two_blocks | head -c 16 | od -An -tx1 | tr -d ' \n'
 [ "$(cut -c1-16 ecb.hex)" == "$(cut -c17-32 ecb.hex)" ] && [ "$(cut -c1-16 cbc.hex)" != "$(cut -c17-32 cbc.hex)" ]
 check $? "two equal blocks: the same in ECB, different in CBC"
 
-ui_section "passwords (p.11): openssl's PBKDF, a random salt, the Salted__ header"
+ui_section "passwords: openssl's PBKDF, a random salt, the Salted__ header"
 echo "sample password content" >original
 openssl des-ecb "${LEGACY[@]}" -in original -out from_openssl -pass pass:password 2>/dev/null
 same "des-ecb -d -p of openssl -pass output" "sample password content" "$($SSL des-ecb -d -i from_openssl -p password)"

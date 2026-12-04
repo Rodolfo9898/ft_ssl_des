@@ -10,7 +10,7 @@ ui_section "make bonus"
 build bonus
 cd "$OUT" || exit 1
 
-ui_section "the commands of the bonus (ft_ssl_des.pdf p.13)"
+ui_section "the commands of the bonus"
 INVALID="ft_ssl: Error: 'foobar' is an invalid command.
 Standard commands:
 Message Digest commands:

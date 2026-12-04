@@ -16,7 +16,7 @@
 ** The command table: one row per command, its name, its family and the
 ** function that runs it. md5 and sha256 (whirlpool in the bonus) come from
 ** ft_ssl_md5, the cipher commands from this project. make bonus adds the
-** other modes and Triple DES (ft_ssl_des.pdf p.13).
+** other modes and Triple DES.
 */
 #if BONUS_MODE
 
